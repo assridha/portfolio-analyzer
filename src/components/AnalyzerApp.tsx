@@ -161,6 +161,14 @@ export function AnalyzerApp() {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }
 
+  function deleteSaved(name: string) {
+    persist(saved.filter((item) => item.name !== name));
+    setSelectedCompare((current) => current.filter((item) => item !== name));
+    setCompare((current) =>
+      current && current.portfolios.some((portfolio) => portfolio.name === name) ? null : current,
+    );
+  }
+
   async function runAnalyze() {
     setBusy(true);
     setError(null);
@@ -249,18 +257,21 @@ GET  /api/v1/openapi`}</pre>
           <div className="stack">
             {saved.length === 0 ? <p className="muted">Save portfolios from the Analyze view first.</p> : null}
             {saved.map((item) => (
-              <label key={item.name} className="check-row">
-                <input
-                  type="checkbox"
-                  checked={selectedCompare.includes(item.name)}
-                  onChange={(event) => {
-                    setSelectedCompare((current) =>
-                      event.target.checked ? [...current, item.name] : current.filter((name) => name !== item.name),
-                    );
-                  }}
-                />
-                <span>{item.name}</span>
-              </label>
+              <div key={item.name} className="saved-row">
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={selectedCompare.includes(item.name)}
+                    onChange={(event) => {
+                      setSelectedCompare((current) =>
+                        event.target.checked ? [...current, item.name] : current.filter((name) => name !== item.name),
+                      );
+                    }}
+                  />
+                  <span>{item.name}</span>
+                </label>
+                <button className="danger" onClick={() => deleteSaved(item.name)}>Delete</button>
+              </div>
             ))}
           </div>
           <button className="primary" onClick={runCompare} disabled={busy}>{busy ? "Comparing…" : "Compare portfolios"}</button>
@@ -371,7 +382,10 @@ GET  /api/v1/openapi`}</pre>
               <div className="stack">
                 <h3>Saved</h3>
                 {saved.map((item) => (
-                  <button key={item.name} className="ghost" onClick={() => setDraft(item)}>{item.name}</button>
+                  <div key={item.name} className="saved-row">
+                    <button className="ghost" onClick={() => setDraft(item)}>{item.name}</button>
+                    <button className="danger" onClick={() => deleteSaved(item.name)}>Delete</button>
+                  </div>
                 ))}
               </div>
             ) : null}

@@ -43,6 +43,9 @@ a { color: var(--accent); }
 }
 .nav button.active, .primary { background: var(--accent); color: #04211e; border-color: transparent; font-weight: 650; }
 .danger { color: var(--bad); }
+.saved-row { display: flex; align-items: center; gap: 8px; }
+.saved-row .ghost { flex: 1; text-align: left; }
+.saved-row .danger { flex: 0 0 auto; }
 .check-row { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 14px; }
 .check-row input { width: 18px; }
 .sample-row { display: flex; gap: 8px; flex-wrap: wrap; }
