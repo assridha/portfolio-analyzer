@@ -440,6 +440,8 @@ export async function analyzePortfolio(request: AnalyzeRequest): Promise<Analyze
         (holding.fundamentals?.quoteType === "ETF" || holding.history.quoteType === "ETF" ? "ETF" : "Unclassified"),
       dividendYield: holding.fundamentals?.dividendYield ?? trailingDividendYield(holding.history),
       annualIncome: income,
+      marketCap: holding.fundamentals?.marketCap ?? null,
+      totalAssets: holding.fundamentals?.totalAssets ?? null,
     });
   }
   const optionRows: AnalyzeResult["options"] = [];
@@ -459,6 +461,8 @@ export async function analyzePortfolio(request: AnalyzeRequest): Promise<Analyze
       sector: option.fundamentals?.sector ?? "Options",
       dividendYield: null,
       annualIncome: 0,
+      marketCap: option.fundamentals?.marketCap ?? null,
+      totalAssets: option.fundamentals?.totalAssets ?? null,
     });
     optionRows.push({
       label: `${option.input.underlying} ${option.input.expiry} ${option.input.strike} ${option.input.right}`,
@@ -488,6 +492,8 @@ export async function analyzePortfolio(request: AnalyzeRequest): Promise<Analyze
       sector: "Cash",
       dividendYield: rfInfo.rate,
       annualIncome: cash * rfInfo.rate,
+      marketCap: null,
+      totalAssets: null,
     });
   }
 

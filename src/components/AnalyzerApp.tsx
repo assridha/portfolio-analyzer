@@ -555,7 +555,7 @@ function Results({ result, tab, setTab }: { result: AnalyzeResult; tab: Tab; set
         <>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Holding</th><th>Qty</th><th>Price</th><th>Value</th><th>Weight</th><th>Delta $</th><th>Income</th></tr></thead>
+              <thead><tr><th>Holding</th><th>Qty</th><th>Price</th><th>Value</th><th>Market cap</th><th>Weight</th><th>Delta $</th><th>Income</th></tr></thead>
               <tbody>
                 {result.holdings.map((holding) => (
                   <tr key={holding.id}>
@@ -563,6 +563,7 @@ function Results({ result, tab, setTab }: { result: AnalyzeResult; tab: Tab; set
                     <td>{num(holding.quantity, holding.kind === "equity" ? 2 : 0)}</td>
                     <td>{money(holding.price, 2)}</td>
                     <td>{money(holding.marketValue)}</td>
+                    <td>{holding.marketCap != null ? compact(holding.marketCap) : holding.totalAssets != null ? `${compact(holding.totalAssets)} assets` : "—"}</td>
                     <td>{pct(holding.weight)}</td>
                     <td>{money(holding.deltaExposure)}</td>
                     <td>{money(holding.annualIncome)}</td>
@@ -606,6 +607,7 @@ function Results({ result, tab, setTab }: { result: AnalyzeResult; tab: Tab; set
               {item.applicable ? (
                 <>
                   <div className="kpis">
+                    <div className="kpi"><span>Market cap</span><strong>{compact(item.marketCap)}</strong></div>
                     <div className="kpi"><span>P/E</span><strong>{num(item.trailingPE, 1)}</strong></div>
                     <div className="kpi"><span>Fwd P/E</span><strong>{num(item.forwardPE, 1)}</strong></div>
                     <div className="kpi"><span>ROE</span><strong>{pct(item.returnOnEquity)}</strong></div>
@@ -618,7 +620,7 @@ function Results({ result, tab, setTab }: { result: AnalyzeResult; tab: Tab; set
                   <div className="kpi"><span>Yield</span><strong>{pct(item.dividendYield, 2)}</strong></div>
                   <div className="kpi"><span>Beta</span><strong>{num(item.beta)}</strong></div>
                   <div className="kpi"><span>P/E</span><strong>{num(item.trailingPE, 1)}</strong></div>
-                  <div className="kpi"><span>Assets</span><strong>{compact(item.totalAssets ?? item.marketCap)}</strong></div>
+                  <div className="kpi"><span>{item.marketCap != null ? "Market cap" : "Assets"}</span><strong>{compact(item.marketCap ?? item.totalAssets)}</strong></div>
                 </div>
               )}
               {item.qualityNotes.length > 0 ? <ul className="list">{item.qualityNotes.map((note) => <li key={note}>{note}</li>)}</ul> : null}

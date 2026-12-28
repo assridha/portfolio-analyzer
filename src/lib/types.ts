@@ -126,6 +126,8 @@ export interface HoldingSnapshot {
   sector: string | null;
   dividendYield: number | null;
   annualIncome: number;
+  marketCap: number | null;
+  totalAssets: number | null;
 }
 
 export interface MetricSet {
