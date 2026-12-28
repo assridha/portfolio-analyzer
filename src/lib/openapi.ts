@@ -68,6 +68,22 @@ export const openApiDocument = {
         responses: { "200": { description: "Fundamental snapshot" } },
       },
     },
+    "/api/v1/portfolios": {
+      get: {
+        summary: "List saved portfolios, or fetch one by name",
+        parameters: [{ name: "name", in: "query", required: false, schema: { type: "string" } }],
+        responses: { "200": { description: "Saved portfolios" } },
+      },
+      post: {
+        summary: "Save or replace a named portfolio",
+        responses: { "200": { description: "Saved portfolio" } },
+      },
+      delete: {
+        summary: "Delete a saved portfolio by name",
+        parameters: [{ name: "name", in: "query", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Deleted" } },
+      },
+    },
     "/api/v1/options": {
       get: {
         summary: "Listed option expirations and near-term chain",

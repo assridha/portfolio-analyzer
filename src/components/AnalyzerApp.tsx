@@ -151,22 +151,79 @@ export function AnalyzerApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    setSaved(loadSaved());
+    let cancelled = false;
+    async function hydrate() {
+      try {
+        const response = await fetch("/api/v1/portfolios");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load saved portfolios.");
+        let portfolios = (data.portfolios as PortfolioInput[]).map(fromSample);
+        const local = loadSaved();
+        if (portfolios.length === 0 && local.length > 0) {
+          for (const item of local) {
+            await fetch("/api/v1/portfolios", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(toInput(item)),
+            });
+          }
+          portfolios = local;
+        }
+        if (!cancelled) setSaved(portfolios);
+      } catch {
+        if (!cancelled) setSaved(loadSaved());
+      }
+    }
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const payload = useMemo(() => toInput(draft), [draft]);
 
-  function persist(next: DraftPortfolio[]) {
+  function persistLocal(next: DraftPortfolio[]) {
     setSaved(next);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   }
 
-  function deleteSaved(name: string) {
-    persist(saved.filter((item) => item.name !== name));
-    setSelectedCompare((current) => current.filter((item) => item !== name));
-    setCompare((current) =>
-      current && current.portfolios.some((portfolio) => portfolio.name === name) ? null : current,
-    );
+  async function refreshSaved() {
+    const response = await fetch("/api/v1/portfolios");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not load saved portfolios.");
+    persistLocal((data.portfolios as PortfolioInput[]).map(fromSample));
+  }
+
+  async function saveCurrent() {
+    setError(null);
+    try {
+      const response = await fetch("/api/v1/portfolios", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save portfolio.");
+      await refreshSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save portfolio.");
+    }
+  }
+
+  async function deleteSaved(name: string) {
+    setError(null);
+    try {
+      const response = await fetch(`/api/v1/portfolios?name=${encodeURIComponent(name)}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not delete portfolio.");
+      persistLocal(saved.filter((item) => item.name !== name));
+      setSelectedCompare((current) => current.filter((item) => item !== name));
+      setCompare((current) =>
+        current && current.portfolios.some((portfolio) => portfolio.name === name) ? null : current,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete portfolio.");
+    }
   }
 
   async function runAnalyze() {
@@ -242,10 +299,15 @@ export function AnalyzerApp() {
           <pre>{`POST /api/v1/analyze
 POST /api/v1/compare
 POST /api/v1/optimize
+POST /api/v1/portfolios
+GET  /api/v1/portfolios
+GET  /api/v1/portfolios?name=Core
+DELETE /api/v1/portfolios?name=Core
 GET  /api/v1/quote?ticker=MSFT
 GET  /api/v1/fundamentals?ticker=MSFT
 GET  /api/v1/options?ticker=MSFT
 GET  /api/v1/openapi`}</pre>
+          <p className="muted">POST /api/v1/portfolios saves a named composition on the app. The analyzer loads that same list.</p>
           <Link href="/api-docs">Open the full API notes</Link>
         </section>
       ) : null}
@@ -270,7 +332,7 @@ GET  /api/v1/openapi`}</pre>
                   />
                   <span>{item.name}</span>
                 </label>
-                <button className="danger" onClick={() => deleteSaved(item.name)}>Delete</button>
+                <button className="danger" onClick={() => void deleteSaved(item.name)}>Delete</button>
               </div>
             ))}
           </div>
@@ -374,17 +436,14 @@ GET  /api/v1/openapi`}</pre>
               <button className="ghost" onClick={() => setDraft({ ...draft, positions: [...draft.positions, emptyOption()] })}>Add option</button>
             </div>
             <button className="primary" onClick={runAnalyze} disabled={busy}>{busy ? "Analyzing…" : "Analyze portfolio"}</button>
-            <button className="ghost" onClick={() => {
-              const next = [...saved.filter((item) => item.name !== draft.name), draft];
-              persist(next);
-            }}>Save composition</button>
+            <button className="ghost" onClick={() => void saveCurrent()}>Save composition</button>
             {saved.length > 0 ? (
               <div className="stack">
                 <h3>Saved</h3>
                 {saved.map((item) => (
                   <div key={item.name} className="saved-row">
                     <button className="ghost" onClick={() => setDraft(item)}>{item.name}</button>
-                    <button className="danger" onClick={() => deleteSaved(item.name)}>Delete</button>
+                    <button className="danger" onClick={() => void deleteSaved(item.name)}>Delete</button>
                   </div>
                 ))}
               </div>

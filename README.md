@@ -11,7 +11,7 @@ Enter public tickers, share counts, cash, and optional option contracts. The des
 - Company fundamentals when the holding is an operating company
 - Half-Kelly rebalancing, plus max-Sharpe, minimum-variance, and risk-parity alternatives
 - Side-by-side comparison of saved compositions
-- A JSON API for Grok Bot: `/api/v1/analyze`, `/api/v1/compare`, `/api/v1/optimize`
+- A JSON API for Grok Bot: `/api/v1/analyze`, `/api/v1/compare`, `/api/v1/optimize`, and `/api/v1/portfolios` to save, list, and delete compositions on the app
 
 ## Run
 

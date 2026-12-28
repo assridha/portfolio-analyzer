@@ -46,6 +46,18 @@ export default function ApiDocsPage() {
         <h2>Optimize</h2>
         <pre>{`POST /api/v1/optimize
 { "positions": [{ "type": "equity", "ticker": "MSFT", "shares": 8 }, { "type": "equity", "ticker": "BND", "shares": 20 }] }`}</pre>
+        <h2>Saved portfolios</h2>
+        <pre>{`POST /api/v1/portfolios
+{
+  "name": "Core",
+  "cash": 5000,
+  "positions": [{ "type": "equity", "ticker": "AAPL", "shares": 20 }]
+}
+
+GET /api/v1/portfolios
+GET /api/v1/portfolios?name=Core
+DELETE /api/v1/portfolios?name=Core`}</pre>
+        <p className="muted">Saving a portfolio stores it on the app, so it appears in the analyzer and can be loaded again later. Saving the same name replaces the earlier composition.</p>
         <h2>Lookups</h2>
         <pre>{`GET /api/v1/quote?ticker=AAPL
 GET /api/v1/fundamentals?ticker=AAPL
