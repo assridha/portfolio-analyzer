@@ -70,18 +70,18 @@ export const openApiDocument = {
     },
     "/api/v1/portfolios": {
       get: {
-        summary: "List saved portfolios, or fetch one by name",
+        summary: "List the signed-in owner's saved portfolios, or fetch one by name",
         parameters: [{ name: "name", in: "query", required: false, schema: { type: "string" } }],
-        responses: { "200": { description: "Saved portfolios" } },
+        responses: { "200": { description: "Saved portfolios" }, "401": { description: "Sign-in required" } },
       },
       post: {
-        summary: "Save or replace a named portfolio",
-        responses: { "200": { description: "Saved portfolio" } },
+        summary: "Save or replace a named portfolio for the signed-in owner",
+        responses: { "200": { description: "Saved portfolio" }, "401": { description: "Sign-in required" } },
       },
       delete: {
-        summary: "Delete a saved portfolio by name",
+        summary: "Delete one of the signed-in owner's saved portfolios by name",
         parameters: [{ name: "name", in: "query", required: true, schema: { type: "string" } }],
-        responses: { "200": { description: "Deleted" } },
+        responses: { "200": { description: "Deleted" }, "401": { description: "Sign-in required" } },
       },
     },
     "/api/v1/options": {

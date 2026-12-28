@@ -57,7 +57,7 @@ export default function ApiDocsPage() {
 GET /api/v1/portfolios
 GET /api/v1/portfolios?name=Core
 DELETE /api/v1/portfolios?name=Core`}</pre>
-        <p className="muted">Saving a portfolio stores it on the app, so it appears in the analyzer and can be loaded again later. Saving the same name replaces the earlier composition.</p>
+        <p className="muted">Saving a portfolio stores it for the signed-in owner, so it appears in the analyzer and can be loaded again later. Saving the same name replaces the earlier composition. A Grok Bot call has to reach the app as that same signed-in owner.</p>
         <h2>Lookups</h2>
         <pre>{`GET /api/v1/quote?ticker=AAPL
 GET /api/v1/fundamentals?ticker=AAPL

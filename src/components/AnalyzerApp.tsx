@@ -307,7 +307,7 @@ GET  /api/v1/quote?ticker=MSFT
 GET  /api/v1/fundamentals?ticker=MSFT
 GET  /api/v1/options?ticker=MSFT
 GET  /api/v1/openapi`}</pre>
-          <p className="muted">POST /api/v1/portfolios saves a named composition on the app. The analyzer loads that same list.</p>
+          <p className="muted">POST /api/v1/portfolios saves a named composition for the signed-in owner. The analyzer loads that same list. A Grok Bot call has to reach the app as that owner, or with the owner&apos;s personal API key.</p>
           <Link href="/api-docs">Open the full API notes</Link>
         </section>
       ) : null}
