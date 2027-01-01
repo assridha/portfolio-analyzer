@@ -49,9 +49,8 @@ export function CashCoveredPutTab() {
   }, [spot, volatility, stockReturn, otmPercent, dteSold, dteRolled, rate]);
 
   const chart = computed.result?.sensitivity.map((row) => ({
-    stockReturn: `${(row.stockReturn * 100).toFixed(0)}%`,
+    stockReturn: Number((row.stockReturn * 100).toFixed(2)),
     cycleRoi: Number((row.cycleRoi * 100).toFixed(2)),
-    annualizedRoi: Number((row.annualizedRoi * 100).toFixed(2)),
     expiryRoi: Number((row.expiryRoi * 100).toFixed(2)),
   }));
 
@@ -125,20 +124,32 @@ export function CashCoveredPutTab() {
               </div>
             </div>
             {chart ? (
-              <div className="chart">
-                <ResponsiveContainer>
-                  <LineChart data={chart}>
-                    <CartesianGrid stroke="#27485c" strokeDasharray="3 3" />
-                    <XAxis dataKey="stockReturn" stroke="#8ea6b6" label={{ value: "Stock return over hold", position: "insideBottom", offset: -2, fill: "#8ea6b6" }} />
-                    <YAxis stroke="#8ea6b6" tickFormatter={(value) => `${value}%`} />
-                    <Tooltip formatter={(value) => `${num(Number(value), 2)}%`} />
-                    <Legend />
-                    <Line type="monotone" dataKey="cycleRoi" name="Cycle ROI" stroke="#2ec4b6" dot={false} />
-                    <Line type="monotone" dataKey="annualizedRoi" name="Annualized ROI" stroke="#e0b15a" dot={false} />
-                    <Line type="monotone" dataKey="expiryRoi" name="Expiry ROI" stroke="#3ecf8e" dot={false} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+              <>
+                <div className="chart">
+                  <ResponsiveContainer>
+                    <LineChart data={chart} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+                      <CartesianGrid stroke="#27485c" strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="stockReturn"
+                        type="number"
+                        domain={[-20, 20]}
+                        ticks={[-20, -10, -5, 0, 5, 10, 20]}
+                        stroke="#8ea6b6"
+                        tickFormatter={(value) => `${value}%`}
+                      />
+                      <YAxis stroke="#8ea6b6" tickFormatter={(value) => `${value}%`} />
+                      <Tooltip
+                        formatter={(value) => `${num(Number(value), 2)}%`}
+                        labelFormatter={(value) => `Stock return ${num(Number(value), 0)}%`}
+                      />
+                      <Legend />
+                      <Line type="monotone" dataKey="cycleRoi" name="Cycle ROI" stroke="#2ec4b6" dot={false} />
+                      <Line type="monotone" dataKey="expiryRoi" name="Expiry ROI" stroke="#e0b15a" strokeDasharray="6 4" dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="small muted">Chart x-axis is stock return over the hold. Annualized ROI stays in the cards above.</p>
+              </>
             ) : null}
             <p className="small muted">
               Cycle ROI is premium minus the roll buyback, divided by cash reserved at the strike.
