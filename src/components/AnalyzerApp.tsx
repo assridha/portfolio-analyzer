@@ -19,8 +19,9 @@ import {
 import { compact, money, num, pct } from "@/lib/format";
 import { SAMPLE_PORTFOLIOS } from "@/lib/samples";
 import type { AnalyzeResult, CompareResult, PortfolioInput, PositionInput } from "@/lib/types";
+import { CashCoveredPutTab } from "./CashCoveredPutTab";
 
-type View = "analyze" | "compare" | "api";
+type View = "analyze" | "compare" | "put" | "api";
 type Tab = "overview" | "risk" | "factors" | "holdings" | "fundamentals" | "optimize" | "stress";
 
 interface DraftEquity {
@@ -284,6 +285,7 @@ export function AnalyzerApp() {
         <div className="nav">
           <button className={view === "analyze" ? "active" : ""} onClick={() => setView("analyze")}>Analyze</button>
           <button className={view === "compare" ? "active" : ""} onClick={() => setView("compare")}>Compare</button>
+          <button className={view === "put" ? "active" : ""} onClick={() => setView("put")}>Cash-covered put</button>
           <button className={view === "api" ? "active" : ""} onClick={() => setView("api")}>Grok Bot API</button>
         </div>
       </div>
@@ -311,6 +313,8 @@ GET  /api/v1/openapi`}</pre>
           <Link href="/api-docs">Open the full API notes</Link>
         </section>
       ) : null}
+
+      {view === "put" ? <CashCoveredPutTab /> : null}
 
       {view === "compare" ? (
         <section className="panel stack">

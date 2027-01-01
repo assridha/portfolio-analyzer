@@ -61,7 +61,7 @@ a { color: var(--accent); }
   border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
 }
 .panel h2, .panel h3 { margin: 0 0 12px; }
-.stack { display: grid; gap: 10px; }
+.stack { display: grid; gap: 10px; align-content: start; }
 .row { display: flex; gap: 8px; }
 .row > * { flex: 1; }
 label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
