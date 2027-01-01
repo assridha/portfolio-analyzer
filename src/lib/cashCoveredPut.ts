@@ -62,6 +62,7 @@ export function validateCashCoveredPutInput(input: CashCoveredPutInput): void {
 
   if (input.spot <= 0) throw new CashCoveredPutError("Spot must be greater than 0.");
   if (input.volatility <= 0) throw new CashCoveredPutError("Volatility must be greater than 0.");
+  if (input.stockReturn <= -1) throw new CashCoveredPutError("Stock return must be greater than -100%.");
   if (input.otmPercent < 0 || input.otmPercent >= 1) {
     throw new CashCoveredPutError("OTM percent must be between 0% and 100%.");
   }
@@ -89,10 +90,6 @@ function putPrice(
   });
 }
 
-function periodReturn(annualReturn: number, days: number): number {
-  return (1 + annualReturn) ** (days / 365) - 1;
-}
-
 function annualize(roi: number, days: number): number {
   if (days <= 0) return roi;
   if (roi <= -1) return -1;
@@ -103,8 +100,9 @@ function expiryOutcome(
   input: CashCoveredPutInput,
   strike: number,
   premium: number,
+  daysHeld: number,
 ): { expirySpot: number; expiryPnl: number; expiryRoi: number; assignedAtExpiry: boolean } {
-  const expirySpot = input.spot * (1 + periodReturn(input.stockReturn, input.dteSold));
+  const expirySpot = input.spot * (1 + input.stockReturn) ** (input.dteSold / daysHeld);
   const assignedAtExpiry = expirySpot < strike;
   const expiryPnl = assignedAtExpiry ? premium - (strike - expirySpot) : premium;
   return {
@@ -119,7 +117,7 @@ export function evaluateCashCoveredPut(input: CashCoveredPutInput): CashCoveredP
   validateCashCoveredPutInput(input);
 
   const daysHeld = input.dteSold - input.dteRolled;
-  const holdReturn = periodReturn(input.stockReturn, daysHeld);
+  const holdReturn = input.stockReturn;
   const strike = input.spot * (1 - input.otmPercent);
   const premium = putPrice(input.spot, strike, input.dteSold, input);
   const cashReserved = strike;
@@ -130,9 +128,9 @@ export function evaluateCashCoveredPut(input: CashCoveredPutInput): CashCoveredP
   const cycleRoi = cyclePnl / cashReserved;
   const newStrike = spotAtRoll * (1 - input.otmPercent);
   const newPremium = putPrice(spotAtRoll, newStrike, input.dteSold, input);
-  const expiry = expiryOutcome(input, strike, premium);
+  const expiry = expiryOutcome(input, strike, premium, daysHeld);
 
-  const sensitivityReturns = [-0.3, -0.2, -0.1, -0.05, 0, 0.05, 0.1, 0.2, 0.3];
+  const sensitivityReturns = [-0.2, -0.1, -0.05, -0.02, 0, 0.02, 0.05, 0.1, 0.2];
   const sensitivity = sensitivityReturns.map((stockReturn) => {
     const scenario = evaluateCashCoveredPutCore({ ...input, stockReturn }, daysHeld, strike, premium, cashReserved);
     return {
@@ -177,11 +175,10 @@ function evaluateCashCoveredPutCore(
   premium: number,
   cashReserved: number,
 ): { cycleRoi: number; annualizedRoi: number; expiryRoi: number } {
-  const holdReturn = periodReturn(input.stockReturn, daysHeld);
-  const spotAtRoll = input.spot * (1 + holdReturn);
+  const spotAtRoll = input.spot * (1 + input.stockReturn);
   const closeCost = putPrice(spotAtRoll, strike, input.dteRolled, input);
   const cycleRoi = (premium - closeCost) / cashReserved;
-  const expiry = expiryOutcome(input, strike, premium);
+  const expiry = expiryOutcome(input, strike, premium, daysHeld);
   return {
     cycleRoi,
     annualizedRoi: annualize(cycleRoi, daysHeld),

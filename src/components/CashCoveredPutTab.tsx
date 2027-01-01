@@ -21,7 +21,7 @@ function parseNumber(value: string): number {
 export function CashCoveredPutTab() {
   const [spot, setSpot] = useState("100");
   const [volatility, setVolatility] = useState("25");
-  const [stockReturn, setStockReturn] = useState("8");
+  const [stockReturn, setStockReturn] = useState("2");
   const [otmPercent, setOtmPercent] = useState("5");
   const [dteSold, setDteSold] = useState("45");
   const [dteRolled, setDteRolled] = useState("21");
@@ -66,7 +66,7 @@ export function CashCoveredPutTab() {
         <label>Spot<input value={spot} onChange={(e) => setSpot(e.target.value)} /></label>
         <div className="row">
           <label>Volatility %<input value={volatility} onChange={(e) => setVolatility(e.target.value)} /></label>
-          <label>Stock return %<input value={stockReturn} onChange={(e) => setStockReturn(e.target.value)} /></label>
+          <label>Stock return % over hold<input value={stockReturn} onChange={(e) => setStockReturn(e.target.value)} /></label>
         </div>
         <div className="row">
           <label>OTM %<input value={otmPercent} onChange={(e) => setOtmPercent(e.target.value)} /></label>
@@ -77,7 +77,7 @@ export function CashCoveredPutTab() {
           <label>DTE when rolled<input value={dteRolled} onChange={(e) => setDteRolled(e.target.value)} /></label>
         </div>
         <p className="small muted">
-          Volatility and stock return are annualized. The stock follows that return from sale to the roll date.
+          Volatility is annualized. Stock return is the move from sale to the roll date.
           At the roll, the put is bought back and a new put is sold at the same OTM % and original DTE.
         </p>
       </aside>
@@ -129,7 +129,7 @@ export function CashCoveredPutTab() {
                 <ResponsiveContainer>
                   <LineChart data={chart}>
                     <CartesianGrid stroke="#27485c" strokeDasharray="3 3" />
-                    <XAxis dataKey="stockReturn" stroke="#8ea6b6" />
+                    <XAxis dataKey="stockReturn" stroke="#8ea6b6" label={{ value: "Stock return over hold", position: "insideBottom", offset: -2, fill: "#8ea6b6" }} />
                     <YAxis stroke="#8ea6b6" tickFormatter={(value) => `${value}%`} />
                     <Tooltip formatter={(value) => `${num(Number(value), 2)}%`} />
                     <Legend />

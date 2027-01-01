@@ -4,7 +4,7 @@ import { CashCoveredPutError, evaluateCashCoveredPut } from "./cashCoveredPut";
 const base = {
   spot: 100,
   volatility: 0.25,
-  stockReturn: 0.08,
+  stockReturn: 0.02,
   otmPercent: 0.05,
   dteSold: 45,
   dteRolled: 21,
@@ -25,21 +25,23 @@ describe("cash-covered put strategy", () => {
   });
 
   it("rolls up after a rising stock path", () => {
-    const result = evaluateCashCoveredPut({ ...base, stockReturn: 0.2 });
+    const result = evaluateCashCoveredPut({ ...base, stockReturn: 0.08 });
     expect(result.spotAtRoll).toBeGreaterThan(base.spot);
     expect(result.rolledUp).toBe(true);
     expect(result.newStrike).toBeGreaterThan(result.strike);
   });
 
   it("loses money if the stock falls through the strike before the roll", () => {
-    const result = evaluateCashCoveredPut({ ...base, stockReturn: -0.8 });
-    expect(result.assignedAtRoll).toBe(true);
-    expect(result.cyclePnl).toBeLessThan(0);
-    expect(result.cycleRoi).toBeLessThan(0);
+    const down = evaluateCashCoveredPut({ ...base, stockReturn: -0.1 });
+    const up = evaluateCashCoveredPut({ ...base, stockReturn: 0.1 });
+    expect(down.assignedAtRoll).toBe(true);
+    expect(down.cyclePnl).toBeLessThan(0);
+    expect(down.cycleRoi).toBeLessThan(0);
+    expect(down.cycleRoi).toBeLessThan(up.cycleRoi);
   });
 
   it("keeps the full premium when held to expiry above the strike", () => {
-    const result = evaluateCashCoveredPut({ ...base, stockReturn: 0.1 });
+    const result = evaluateCashCoveredPut({ ...base, stockReturn: 0.04 });
     expect(result.assignedAtExpiry).toBe(false);
     expect(result.expiryPnl).toBeCloseTo(result.premium, 10);
     expect(result.expiryRoi).toBeCloseTo(result.maxProfitRoi, 10);
